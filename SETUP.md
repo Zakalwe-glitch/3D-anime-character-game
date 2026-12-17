@@ -48,4 +48,4 @@ The mannequin is a placeholder. For an anime-style base model:
 
 ## Notes
 - GitHub's free Git LFS quota is 1 GB storage / 1 GB monthly bandwidth. Textures and models are stored in LFS by `.gitattributes`.
-- Nothing in this repo has been opened in Unity yet by the person who wrote it; if the console shows compile errors on first open, they are expected to be small. Paste them into the project thread.
+- If the console shows compile errors on first open, paste them into the project thread and they will be fixed in a follow-up.
