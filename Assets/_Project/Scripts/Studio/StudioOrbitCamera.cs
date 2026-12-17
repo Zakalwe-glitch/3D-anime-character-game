@@ -1,3 +1,4 @@
+using AnimeStudio.Core;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -56,6 +57,10 @@ namespace AnimeStudio.Studio
         private float distanceVelocity;
         private Vector3 pivotVelocity;
 
+        // A drag that starts over the UI belongs to the UI until every button is released.
+        private bool dragOwnedByInterface;
+        private bool dragWasHeld;
+
         public Transform FocusTarget => focusTarget;
 
         private void Awake()
@@ -104,6 +109,28 @@ namespace AnimeStudio.Studio
         {
             ReadInput(out Vector2 pointerDelta, out float scrollDelta, out bool orbitHeld, out bool panHeld,
                 out bool framePressed, out bool resetPressed);
+
+            bool dragHeld = orbitHeld || panHeld;
+            if (dragHeld && !dragWasHeld)
+            {
+                dragOwnedByInterface = InterfaceInputState.PointerOverInterface;
+            }
+            dragWasHeld = dragHeld;
+
+            if (dragOwnedByInterface && dragHeld)
+            {
+                orbitHeld = false;
+                panHeld = false;
+            }
+            if (InterfaceInputState.PointerOverInterface)
+            {
+                scrollDelta = 0f;
+            }
+            if (InterfaceInputState.KeyboardCapturedByInterface)
+            {
+                framePressed = false;
+                resetPressed = false;
+            }
 
             if (resetPressed) ResetView();
             if (framePressed) FrameFocusTarget();

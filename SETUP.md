@@ -25,9 +25,16 @@ From the menu bar:
 
 Press **Play**. You should see a grey mannequin standing on a stage.
 
+### Character creator (step 2)
+3. **AnimeStudio > 4. Build Character Creator Scene** — creates the starter content (menu item 3 does this on its own), the UI panel settings and theme, then creates and opens `Assets/_Project/Scenes/CharacterCreator.unity`.
+
+Press **Play**. The creator panel on the left has body and face sliders, hair / outfit / headwear / accessory pickers, colour swatches with hue, saturation and brightness sliders, presets, **Randomize** and **Reset sliders**. Dragging on the panel doesn't move the camera, and typing a name doesn't trigger the F/R/H shortcuts.
+
+The starter hair and outfits are simple primitive placeholders sized for the mannequin. On a VRM model they will sit roughly but not exactly; real items are new `EquipmentItemSO` assets (Assets > Create > AnimeStudio > Customization) pointing at prefabs.
+
 Controls: drag to orbit, Option/Shift + drag (or middle-drag) to pan, scroll or two-finger swipe to zoom, **F** to re-frame, **R** to reset, **H** to hide the hint.
 
-Then commit what Unity generated so the project is reproducible:
+Then commit what Unity generated (including the `.meta` files and the assets the menu items created) so the project is reproducible:
 ```bash
 git add ProjectSettings Packages Assets
 git commit -m "Add Unity-generated project settings and meta files"

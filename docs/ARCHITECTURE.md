@@ -2,7 +2,7 @@
 
 ## Milestones
 
-### Step 1 — Foundation (this PR)
+### Step 1 — Foundation
 - [x] Unity 6 + URP project scaffold for Apple Silicon, `.gitignore`, Git LFS rules
 - [x] Assembly layout (`AnimeStudio.Runtime`, `.Editor`, `.Integrations.VRM`)
 - [x] `SceneBootstrap`: stage, lights, orbit camera, one actor
@@ -14,12 +14,29 @@
 - [x] Editor menu: `AnimeStudio > 1. Configure Project`, `AnimeStudio > 2. Build Test Stage Scene`
 
 ### Step 2 — Character creator
-- `CharacterCustomizer` applies `CharacterProfileData` to an `ActorRig`.
-- `BoneScaleDriver`: body sliders (`heightScale`, `shoulderWidth`, `hipWidth`, `legLength`, ...) as bone scale/offset overrides.
-- `BlendshapeDriver`: face sliders (`eyeSize`, `jawWidth`, ...) mapped to blendshape keys through a `BlendshapeMapSO` per base model.
-- `EquipmentItemSO` + `WardrobeController`: hair, outfit, accessory swaps.
-- `MaterialColorDriver`: colour slots via `MaterialPropertyBlock`.
-- Creator UI (UI Toolkit) talks to the customizer only through event channels.
+- [x] `CharacterCustomizer` owns the active `CharacterProfileData` and applies it to an `ActorRig`.
+- [x] `BoneScaleDriver`: body sliders as bone offset (lengths) and actor-aligned bone scale (widths) with child counter-scaling; feet stay grounded. Face fallback through eye / jaw bones.
+- [x] `BlendshapeDriver`: face sliders mapped to blendshape names through a `BlendshapeMapSO` per base model, plus raw `blendshapes` entries.
+- [x] `EquipmentItemSO` + `WardrobeController`: hair, outfit, headwear, accessory; rigid bone attachments or skinned meshes rebound by bone name.
+- [x] `MaterialColorDriver`: colour slots (`ColorSlotDefinitionSO`) via `MaterialPropertyBlock` (URP Lit, MToon, lilToon names).
+- [x] `CharacterCreatorView` (UI Toolkit, built in code) talks to the customizer only through event channels.
+- [x] `CustomizationCatalogSO`, `CharacterPresetSO`, `CharacterProfileRandomizer`, `ProportionRanges`.
+- [x] Editor menu: `AnimeStudio > 3. Build Starter Content`, `AnimeStudio > 4. Build Character Creator Scene`.
+
+#### Creator data flow
+```
+SceneBootstrap ──ActorSpawnedChannel──▶ CharacterCustomizer ──ActiveProfileChannel──▶ CharacterCreatorView
+                                          ▲        ▲                                     │
+                                          │        └──────── ProfileChangedChannel ◀─────┤ (edits profile in place, scope flags)
+                                          └───────────────── ProfileLoadChannel ◀────────┘ (presets, randomize; step 3 cards)
+```
+- The UI edits the active profile object it was given, then raises `ProfileChangeScope` (Body, Face, Colors, Equipment, Identity). The customizer re-applies only that scope.
+- Loading (presets, randomize, later PNG cards) sends a whole profile; the customizer copies it into the active instance, clamps sliders to `ProportionRanges`, applies everything and re-publishes.
+- Drivers rebuild from rest values on every apply, never touch bone rotations, and so compose with step 4 posing.
+- Slots with no `materialColors` entry keep the model's own colours ("Model colour" button removes the entry).
+
+#### Actor-aligned bone frames
+`ActorRig` records, per bone, the rotation from the bone's own axes to the actor's axes in the rest pose (`GetRestAlignment`). Widths, eye offsets and equipment offsets are written in actor axes (X right, Y up, Z forward), so the same data works on the mannequin and on VRM models whose bone axes differ.
 
 ### Step 3 — PNG character cards
 - `CharacterCardIO`: save a thumbnail PNG with the profile embedded; load it back. Format below.
@@ -58,7 +75,9 @@ Recommended base models: original characters made in **VRoid Studio** (free, exp
 - `List<BlendshapeEntry> blendshapes` (`key`, `weight`)
 - `List<BoneOverrideEntry> boneOverrides` (`boneName`, `scale`, `positionOffset`)
 - `List<MaterialColorEntry> materialColors` (`slotKey`, `mainColor`, `shadowColor`, `rimColor`)
-- `List<string> equippedItemIds`
+- `List<string> equippedItemIds` (item ids from `EquipmentItemSO.ItemId`; one per slot)
+
+Slider ranges and labels live in `ProportionRanges` (`AnimeStudio.Data`). Colour slot keys used by the starter content: `skin`, `hair`, `eyes`, `outfit`, `accessory`.
 
 ### AnimeStudio card format (step 3, draft)
 A standard PNG (the character thumbnail) that any image viewer opens, with the profile in a private ancillary chunk inserted before `IEND`:
