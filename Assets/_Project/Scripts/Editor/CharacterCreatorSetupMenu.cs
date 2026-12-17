@@ -71,11 +71,13 @@ namespace AnimeStudio.EditorTools
                 ProjectSetupMenu.ConfigureProject();
             }
 
-            StarterContent content = BuildStarterContent();
-            PanelSettings panelSettings = EnsurePanelSettings();
-
+            // Create the scene first: NewScene(Single) unloads unused assets, which would destroy the
+            // content objects loaded below and leave every asset reference in the saved scene empty.
             ProjectSetupMenu.EnsureFolder(ScenesFolder);
             Scene creatorScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            StarterContent content = BuildStarterContent();
+            PanelSettings panelSettings = EnsurePanelSettings();
 
             GameObject bootstrapObject = ProjectSetupMenu.CreateStageBootstrap();
             SetReference(bootstrapObject.GetComponent<SceneBootstrap>(), "actorSpawnedChannel", content.actorSpawnedChannel);

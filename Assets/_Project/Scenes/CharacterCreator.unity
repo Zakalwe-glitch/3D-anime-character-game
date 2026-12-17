@@ -150,10 +150,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: AnimeStudio.Runtime::AnimeStudio.UI.CharacterCreatorView
   uiDocument: {fileID: 1171368845}
-  catalog: {fileID: 0}
-  activeProfileChannel: {fileID: 0}
-  profileChangedChannel: {fileID: 0}
-  profileLoadChannel: {fileID: 0}
+  catalog: {fileID: 11400000, guid: bb9721015398642b3a828c68dbfb826a, type: 2}
+  activeProfileChannel: {fileID: 11400000, guid: e953241273a3f48708ec60b223c2a767, type: 2}
+  profileChangedChannel: {fileID: 11400000, guid: 6f2f64cfa4e6d4983b9fb26842e3a1d2, type: 2}
+  profileLoadChannel: {fileID: 11400000, guid: 41d41364cfb994b6984260956c35cd8c, type: 2}
 --- !u!114 &1171368845
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -226,12 +226,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9c0956d12ee2d46fdb26fdb028c07874, type: 3}
   m_Name: 
   m_EditorClassIdentifier: AnimeStudio.Runtime::AnimeStudio.Customization.CharacterCustomizer
-  catalog: {fileID: 0}
-  startingPreset: {fileID: 0}
-  actorSpawnedChannel: {fileID: 0}
-  profileChangedChannel: {fileID: 0}
-  profileLoadChannel: {fileID: 0}
-  activeProfileChannel: {fileID: 0}
+  catalog: {fileID: 11400000, guid: bb9721015398642b3a828c68dbfb826a, type: 2}
+  startingPreset: {fileID: 11400000, guid: 95628842718a04ddcba39fc12f8a35b6, type: 2}
+  actorSpawnedChannel: {fileID: 11400000, guid: 4490c4b85911947b8b40d05d7fa96548, type: 2}
+  profileChangedChannel: {fileID: 11400000, guid: 6f2f64cfa4e6d4983b9fb26842e3a1d2, type: 2}
+  profileLoadChannel: {fileID: 11400000, guid: 41d41364cfb994b6984260956c35cd8c, type: 2}
+  activeProfileChannel: {fileID: 11400000, guid: e953241273a3f48708ec60b223c2a767, type: 2}
   targetActorId: 
 --- !u!114 &1861097730
 MonoBehaviour:
@@ -293,7 +293,7 @@ MonoBehaviour:
   relaxedArmAngle: 65
   buildStageEnvironment: 1
   orbitCamera: {fileID: 0}
-  actorSpawnedChannel: {fileID: 0}
+  actorSpawnedChannel: {fileID: 11400000, guid: 4490c4b85911947b8b40d05d7fa96548, type: 2}
 --- !u!4 &1861097734
 Transform:
   m_ObjectHideFlags: 0
