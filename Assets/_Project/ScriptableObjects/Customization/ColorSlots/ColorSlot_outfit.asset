@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23a5d1dca166841ac861a0e3ae6cc9da, type: 3}
+  m_Name: ColorSlot_outfit
+  m_EditorClassIdentifier: AnimeStudio.Runtime::AnimeStudio.Data.ColorSlotDefinitionSO
+  slotKey: outfit
+  displayName: Outfit
+  defaultMainColor: {r: 0.23529412, g: 0.27450982, b: 0.47058824, a: 1}
+  defaultShadowColor: {r: 0.13764706, g: 0.14835295, b: 0.3670588, a: 1}
+  materialNameKeywords:
+  - CLOTH
+  swatchColors:
+  - {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+  - {r: 0.15686275, g: 0.15686275, b: 0.1882353, a: 1}
+  - {r: 0.23529412, g: 0.27450982, b: 0.47058824, a: 1}
+  - {r: 0.6666667, g: 0.19607843, b: 0.23529412, a: 1}
+  - {r: 0.27450982, g: 0.50980395, b: 0.3529412, a: 1}
+  - {r: 0.9411765, g: 0.74509805, b: 0.3137255, a: 1}
+  - {r: 0.5882353, g: 0.47058824, b: 0.78431374, a: 1}
+  - {r: 0.98039216, g: 0.6666667, b: 0.74509805, a: 1}

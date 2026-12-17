@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90f4a7b0704cc4042b544431964634f9, type: 3}
+  m_Name: outfit_hoodie
+  m_EditorClassIdentifier: AnimeStudio.Runtime::AnimeStudio.Data.EquipmentItemSO
+  itemId: outfit_hoodie
+  displayName: Hoodie
+  slot: 1
+  colorSlotKey: outfit
+  defaultColor: {r: 0.27450982, g: 0.50980395, b: 0.3529412, a: 1}
+  thumbnail: {fileID: 0}
+  parts:
+  - partPrefab: {fileID: 0}
+    placeholderShape: 2
+    attachMode: 0
+    attachBone: 8
+    localPosition: {x: 0, y: 0.1, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+    localScale: {x: 0.225, y: 0.13, z: 0.215}
+  - partPrefab: {fileID: 0}
+    placeholderShape: 2
+    attachMode: 0
+    attachBone: 7
+    localPosition: {x: 0, y: 0.04, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 0}
+    localScale: {x: 0.21, y: 0.1, z: 0.2}
+  - partPrefab: {fileID: 0}
+    placeholderShape: 2
+    attachMode: 0
+    attachBone: 13
+    localPosition: {x: -0.12, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 90}
+    localScale: {x: 0.085, y: 0.13, z: 0.085}
+  - partPrefab: {fileID: 0}
+    placeholderShape: 2
+    attachMode: 0
+    attachBone: 14
+    localPosition: {x: 0.12, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 90}
+    localScale: {x: 0.085, y: 0.13, z: 0.085}
+  - partPrefab: {fileID: 0}
+    placeholderShape: 2
+    attachMode: 0
+    attachBone: 15
+    localPosition: {x: -0.11, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 90}
+    localScale: {x: 0.075, y: 0.12, z: 0.075}
+  - partPrefab: {fileID: 0}
+    placeholderShape: 2
+    attachMode: 0
+    attachBone: 16
+    localPosition: {x: 0.11, y: 0, z: 0}
+    localEulerAngles: {x: 0, y: 0, z: 90}
+    localScale: {x: 0.075, y: 0.12, z: 0.075}

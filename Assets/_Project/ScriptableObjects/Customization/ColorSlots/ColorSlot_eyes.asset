@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23a5d1dca166841ac861a0e3ae6cc9da, type: 3}
+  m_Name: ColorSlot_eyes
+  m_EditorClassIdentifier: AnimeStudio.Runtime::AnimeStudio.Data.ColorSlotDefinitionSO
+  slotKey: eyes
+  displayName: Eyes
+  defaultMainColor: {r: 0.27450982, g: 0.43137255, b: 0.74509805, a: 1}
+  defaultShadowColor: {r: 0.13000003, g: 0.22625107, b: 0.58117646, a: 1}
+  materialNameKeywords:
+  - EyeIris
+  - Iris
+  swatchColors:
+  - {r: 0.27450982, g: 0.43137255, b: 0.74509805, a: 1}
+  - {r: 0.43137255, g: 0.27450982, b: 0.19607843, a: 1}
+  - {r: 0.23529412, g: 0.5882353, b: 0.39215687, a: 1}
+  - {r: 0.5882353, g: 0.3137255, b: 0.74509805, a: 1}
+  - {r: 0.78431374, g: 0.23529412, b: 0.27450982, a: 1}
+  - {r: 0.9019608, g: 0.7058824, b: 0.23529412, a: 1}
