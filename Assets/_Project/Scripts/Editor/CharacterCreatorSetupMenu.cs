@@ -91,6 +91,8 @@ namespace AnimeStudio.EditorTools
             var interfaceObject = new GameObject("CharacterCreatorUI");
             UIDocument uiDocument = interfaceObject.AddComponent<UIDocument>();
             uiDocument.panelSettings = panelSettings;
+            // The setter alone is not always serialized into the saved scene, so write the field too.
+            SetReference(uiDocument, "m_PanelSettings", panelSettings);
             CharacterCreatorView creatorView = interfaceObject.AddComponent<CharacterCreatorView>();
             SetReference(creatorView, "uiDocument", uiDocument);
             SetReference(creatorView, "catalog", content.catalog);
