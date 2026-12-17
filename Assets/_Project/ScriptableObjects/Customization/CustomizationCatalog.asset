@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcf2fbc06abc6418ab7bf4828db94c1a, type: 3}
+  m_Name: CustomizationCatalog
+  m_EditorClassIdentifier: AnimeStudio.Runtime::AnimeStudio.Data.CustomizationCatalogSO
+  equipmentItems:
+  - {fileID: 11400000, guid: de8c806f98d254c08a2e3a4b8301134c, type: 2}
+  - {fileID: 11400000, guid: b3c343660fbec4e7086891843454079b, type: 2}
+  - {fileID: 11400000, guid: b51571951cafd48fe8ee40887a1fe410, type: 2}
+  - {fileID: 11400000, guid: b2a49d88ea3fd4d068f60dee6f24adb3, type: 2}
+  - {fileID: 11400000, guid: 6fbc927f28ae94c74ae0acac9de54217, type: 2}
+  - {fileID: 11400000, guid: c4e15c62603ad4cab8a5ea49807f3878, type: 2}
+  - {fileID: 11400000, guid: cd5b269a047154b53a442d01d708bff1, type: 2}
+  - {fileID: 11400000, guid: 96f52c4e27d3e43cdb9d1e55ec4adcd5, type: 2}
+  - {fileID: 11400000, guid: 5b6488222c27c486fbb0527b7d2afd25, type: 2}
+  - {fileID: 11400000, guid: 00e38772739044ff5945d398e8f8c575, type: 2}
+  - {fileID: 11400000, guid: 30bc4c46d605a4285a2306cb14ab2c22, type: 2}
+  - {fileID: 11400000, guid: 0c1bf8ac288f14536ae336034f28431c, type: 2}
+  colorSlots:
+  - {fileID: 11400000, guid: e35220b4613094859ae6d703528cd315, type: 2}
+  - {fileID: 11400000, guid: 1f039697459b846ab8b79cdc34ae052b, type: 2}
+  - {fileID: 11400000, guid: 5ca03140531cf4069ad1e940d51f443b, type: 2}
+  - {fileID: 11400000, guid: 85ba21cf4e3924a428315eab7c14034c, type: 2}
+  - {fileID: 11400000, guid: d5e9ffbad8e774a19b5b6cc57b9e1b1b, type: 2}
+  presets:
+  - {fileID: 11400000, guid: 95628842718a04ddcba39fc12f8a35b6, type: 2}
+  - {fileID: 11400000, guid: 62f6f0e5e0d57467ca2b4430a41f043c, type: 2}
+  - {fileID: 11400000, guid: 4981a59253b2548bf88c4e5b079b62eb, type: 2}
+  blendshapeMaps:
+  - {fileID: 11400000, guid: 8fd12a1799da546eab2c812fdb22a0e5, type: 2}

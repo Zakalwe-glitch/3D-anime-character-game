@@ -4,7 +4,8 @@
     "references": [
         "AnimeStudio.Runtime",
         "VRM10",
-        "UniGLTF"
+        "UniGLTF",
+        "UniGLTF.Utils"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

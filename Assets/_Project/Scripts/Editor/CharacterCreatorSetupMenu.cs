@@ -71,11 +71,13 @@ namespace AnimeStudio.EditorTools
                 ProjectSetupMenu.ConfigureProject();
             }
 
-            StarterContent content = BuildStarterContent();
-            PanelSettings panelSettings = EnsurePanelSettings();
-
+            // Create the scene first: NewScene(Single) unloads unused assets, which would destroy the
+            // content objects loaded below and leave every asset reference in the saved scene empty.
             ProjectSetupMenu.EnsureFolder(ScenesFolder);
             Scene creatorScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            StarterContent content = BuildStarterContent();
+            PanelSettings panelSettings = EnsurePanelSettings();
 
             GameObject bootstrapObject = ProjectSetupMenu.CreateStageBootstrap();
             SetReference(bootstrapObject.GetComponent<SceneBootstrap>(), "actorSpawnedChannel", content.actorSpawnedChannel);
@@ -91,6 +93,8 @@ namespace AnimeStudio.EditorTools
             var interfaceObject = new GameObject("CharacterCreatorUI");
             UIDocument uiDocument = interfaceObject.AddComponent<UIDocument>();
             uiDocument.panelSettings = panelSettings;
+            // The setter alone is not always serialized into the saved scene, so write the field too.
+            SetReference(uiDocument, "m_PanelSettings", panelSettings);
             CharacterCreatorView creatorView = interfaceObject.AddComponent<CharacterCreatorView>();
             SetReference(creatorView, "uiDocument", uiDocument);
             SetReference(creatorView, "catalog", content.catalog);
