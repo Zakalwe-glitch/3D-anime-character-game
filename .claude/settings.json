@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__unity-mcp__*"
+    ],
+    "deny": [
+      "Edit(Assets/**/*.unity)",
+      "Edit(Assets/**/*.prefab)",
+      "Edit(Assets/**/*.asset)",
+      "Edit(Assets/**/*.mat)",
+      "Read(Library/**)",
+      "Read(Temp/**)"
+    ]
+  }
+}

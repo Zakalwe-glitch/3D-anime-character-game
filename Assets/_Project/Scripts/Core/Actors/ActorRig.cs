@@ -1,0 +1,104 @@
+using UnityEngine;
+
+namespace AnimeStudio.Core.Actors
+{
+    /// <summary>
+    /// Runtime handle for one character in the scene. Caches humanoid bone
+    /// transforms so customization (bone scale) and studio posing (FK/IK) can
+    /// address bones by <see cref="HumanBodyBones"/> without searching the hierarchy.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class ActorRig : MonoBehaviour
+    {
+        [SerializeField] private string actorId = "actorA";
+        [SerializeField] private Animator actorAnimator;
+
+        private readonly Transform[] boneCache = new Transform[(int)HumanBodyBones.LastBone];
+        private Renderer[] rendererCache;
+
+        public string ActorId => actorId;
+        public Animator ActorAnimator => actorAnimator;
+
+        public void Initialize(string newActorId, Animator animator)
+        {
+            actorId = newActorId;
+            actorAnimator = animator;
+            RebuildBoneCache();
+        }
+
+        /// <summary>Re-reads bones from the Animator's humanoid avatar, if it has one.</summary>
+        public void RebuildBoneCache()
+        {
+            rendererCache = GetComponentsInChildren<Renderer>();
+
+            if (actorAnimator == null || !actorAnimator.isHuman)
+            {
+                return;
+            }
+
+            for (int boneIndex = 0; boneIndex < boneCache.Length; boneIndex++)
+            {
+                boneCache[boneIndex] = actorAnimator.GetBoneTransform((HumanBodyBones)boneIndex);
+            }
+        }
+
+        /// <summary>Manually register a bone (used by rigs without a humanoid avatar).</summary>
+        public void RegisterBone(HumanBodyBones bone, Transform boneTransform)
+        {
+            boneCache[(int)bone] = boneTransform;
+        }
+
+        public Transform GetBone(HumanBodyBones bone)
+        {
+            int boneIndex = (int)bone;
+            return boneIndex >= 0 && boneIndex < boneCache.Length ? boneCache[boneIndex] : null;
+        }
+
+        /// <summary>World-space bounds of every renderer on the actor.</summary>
+        public Bounds CalculateRendererBounds()
+        {
+            if (rendererCache == null || rendererCache.Length == 0)
+            {
+                return new Bounds(transform.position + Vector3.up, Vector3.one);
+            }
+
+            Bounds combinedBounds = rendererCache[0].bounds;
+            for (int rendererIndex = 1; rendererIndex < rendererCache.Length; rendererIndex++)
+            {
+                combinedBounds.Encapsulate(rendererCache[rendererIndex].bounds);
+            }
+            return combinedBounds;
+        }
+
+        /// <summary>Point the camera should orbit: upper chest height, or bounds centre.</summary>
+        public Vector3 GetFocusPoint()
+        {
+            Transform chestBone = GetBone(HumanBodyBones.UpperChest);
+            if (chestBone == null) chestBone = GetBone(HumanBodyBones.Chest);
+            if (chestBone == null) chestBone = GetBone(HumanBodyBones.Spine);
+            return chestBone != null ? chestBone.position : CalculateRendererBounds().center;
+        }
+
+        /// <summary>
+        /// Rotates the upper arms down from a T-pose into a relaxed standing pose.
+        /// Assumes the actor faces +Z with arms along the X axis, which holds for
+        /// VRM models and the procedural mannequin.
+        /// </summary>
+        public void ApplyRelaxedArmPose(float armLowerAngle)
+        {
+            Vector3 forwardAxis = transform.forward;
+
+            Transform leftUpperArm = GetBone(HumanBodyBones.LeftUpperArm);
+            if (leftUpperArm != null)
+            {
+                leftUpperArm.rotation = Quaternion.AngleAxis(armLowerAngle, forwardAxis) * leftUpperArm.rotation;
+            }
+
+            Transform rightUpperArm = GetBone(HumanBodyBones.RightUpperArm);
+            if (rightUpperArm != null)
+            {
+                rightUpperArm.rotation = Quaternion.AngleAxis(-armLowerAngle, forwardAxis) * rightUpperArm.rotation;
+            }
+        }
+    }
+}

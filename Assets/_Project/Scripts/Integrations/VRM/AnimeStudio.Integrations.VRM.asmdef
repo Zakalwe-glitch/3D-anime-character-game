@@ -1,0 +1,26 @@
+{
+    "name": "AnimeStudio.Integrations.VRM",
+    "rootNamespace": "AnimeStudio.Integrations.VRM",
+    "references": [
+        "AnimeStudio.Runtime",
+        "VRM10",
+        "UniGLTF"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "ANIMESTUDIO_UNIVRM"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.vrmc.vrm",
+            "expression": "0.100.0",
+            "define": "ANIMESTUDIO_UNIVRM"
+        }
+    ],
+    "noEngineReferences": false
+}

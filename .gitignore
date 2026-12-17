@@ -1,0 +1,43 @@
+# Unity generated
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# IDE / OS
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.tmp
+.DS_Store
+
+# Crash and build reports
+sysinfo.txt
+crashlytics-buildid.txt
+*.apk
+*.aab
+*.app
+
+# Local Claude settings (shared settings in .claude/settings.json stay tracked)
+.claude/settings.local.json
+
+# Local test models (drop your own .vrm here; keep them out of git unless you want them tracked)
+/Assets/StreamingAssets/Models/*.vrm
+/Assets/StreamingAssets/Models/*.vrm.meta
