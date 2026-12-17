@@ -37,7 +37,7 @@ namespace AnimeStudio.Customization
 
         private readonly List<ColorTarget> baseModelTargets = new List<ColorTarget>();
         private readonly List<ColorTarget> equipmentTargets = new List<ColorTarget>();
-        private readonly MaterialPropertyBlock propertyBlock = new MaterialPropertyBlock();
+        private MaterialPropertyBlock propertyBlock;
 
         /// <summary>
         /// Assigns base-model renderers to colour slots by material name keywords.
@@ -122,6 +122,7 @@ namespace AnimeStudio.Customization
                     continue;
                 }
 
+                propertyBlock ??= new MaterialPropertyBlock();
                 propertyBlock.Clear();
                 Material material = target.sharedMaterial;
                 if (material != null)
