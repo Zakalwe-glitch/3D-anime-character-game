@@ -4,7 +4,7 @@ using UnityEngine;
 namespace AnimeStudio.Core.Actors
 {
     /// <summary>
-    /// Builds a neutral, faceless placeholder mannequin from primitives with a
+    /// Builds a neutral, placeholder mannequin (simple eyes, no other facial features) from primitives with a
     /// proper humanoid bone hierarchy and a runtime humanoid Avatar. It lets the
     /// test scene work before any real model is imported, and gives later
     /// steps (bone scaling, posing) a rig to test against.
@@ -37,6 +37,8 @@ namespace AnimeStudio.Core.Actors
             new BoneDefinition(HumanBodyBones.Chest, HumanBodyBones.Spine, new Vector3(0f, 0.12f, 0f), 0.095f),
             new BoneDefinition(HumanBodyBones.Neck, HumanBodyBones.Chest, new Vector3(0f, 0.20f, 0f), 0.035f),
             new BoneDefinition(HumanBodyBones.Head, HumanBodyBones.Neck, new Vector3(0f, 0.08f, 0f), 0f),
+            new BoneDefinition(HumanBodyBones.LeftEye, HumanBodyBones.Head, new Vector3(-0.04f, 0.12f, 0.103f), 0f),
+            new BoneDefinition(HumanBodyBones.RightEye, HumanBodyBones.Head, new Vector3(0.04f, 0.12f, 0.103f), 0f),
 
             new BoneDefinition(HumanBodyBones.LeftShoulder, HumanBodyBones.Chest, new Vector3(-0.03f, 0.17f, 0f), 0.04f),
             new BoneDefinition(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftShoulder, new Vector3(-0.11f, 0f, 0f), 0.038f),
@@ -61,6 +63,13 @@ namespace AnimeStudio.Core.Actors
 
         private const float HeadRadius = 0.115f;
         private const float HandRadius = 0.04f;
+        private const float EyeRadius = 0.022f;
+
+        // Material names carry the colour-slot keywords that MaterialColorDriver matches
+        // (same convention as VRoid exports, e.g. "..._SKIN", "..._EyeIris").
+        private const string BodyMaterialName = "Mannequin_Body_SKIN";
+        private const string JointMaterialName = "Mannequin_Joint";
+        private const string EyeMaterialName = "Mannequin_EyeIris";
 
         public static ActorRig Build(string actorId, Transform parent)
         {
@@ -69,6 +78,10 @@ namespace AnimeStudio.Core.Actors
 
             Material bodyMaterial = RuntimeMaterialFactory.CreateLit(new Color(0.86f, 0.84f, 0.82f), 0.3f);
             Material jointMaterial = RuntimeMaterialFactory.CreateLit(new Color(0.55f, 0.58f, 0.66f), 0.3f);
+            Material eyeMaterial = RuntimeMaterialFactory.CreateLit(new Color(0.22f, 0.30f, 0.45f), 0.8f);
+            bodyMaterial.name = BodyMaterialName;
+            jointMaterial.name = JointMaterialName;
+            eyeMaterial.name = EyeMaterialName;
 
             var boneTransforms = new Dictionary<HumanBodyBones, Transform>(BoneDefinitions.Length);
             foreach (BoneDefinition definition in BoneDefinitions)
@@ -87,9 +100,9 @@ namespace AnimeStudio.Core.Actors
             foreach (BoneDefinition definition in BoneDefinitions)
             {
                 Transform boneTransform = boneTransforms[definition.bone];
-                if (definition.segmentRadius > 0f && TryFindChildOffset(definition.bone, out Vector3 childOffset))
+                if (definition.segmentRadius > 0f && TryFindFirstChild(definition.bone, out HumanBodyBones childBone))
                 {
-                    CreateSegment(boneTransform, childOffset, definition.segmentRadius, bodyMaterial);
+                    CreateSegment(boneTransform, boneTransforms[childBone], definition.segmentRadius, bodyMaterial);
                     CreateSphere(boneTransform, Vector3.zero, definition.segmentRadius * 1.05f, jointMaterial);
                 }
             }
@@ -97,6 +110,8 @@ namespace AnimeStudio.Core.Actors
             CreateSphere(boneTransforms[HumanBodyBones.Head], new Vector3(0f, 0.11f, 0.01f), HeadRadius, bodyMaterial);
             CreateSphere(boneTransforms[HumanBodyBones.LeftHand], new Vector3(-0.04f, 0f, 0f), HandRadius, jointMaterial);
             CreateSphere(boneTransforms[HumanBodyBones.RightHand], new Vector3(0.04f, 0f, 0f), HandRadius, jointMaterial);
+            CreateSphere(boneTransforms[HumanBodyBones.LeftEye], Vector3.zero, EyeRadius, eyeMaterial);
+            CreateSphere(boneTransforms[HumanBodyBones.RightEye], Vector3.zero, EyeRadius, eyeMaterial);
 
             Animator animator = actorRoot.AddComponent<Animator>();
             animator.avatar = BuildHumanoidAvatar(actorRoot, boneTransforms);
@@ -111,28 +126,26 @@ namespace AnimeStudio.Core.Actors
             return actorRig;
         }
 
-        private static bool TryFindChildOffset(HumanBodyBones bone, out Vector3 childOffset)
+        private static bool TryFindFirstChild(HumanBodyBones bone, out HumanBodyBones childBone)
         {
             foreach (BoneDefinition definition in BoneDefinitions)
             {
-                if (definition.parentBone == bone)
+                // Eyes are features, not limb ends.
+                if (definition.parentBone == bone &&
+                    definition.bone != HumanBodyBones.LeftEye && definition.bone != HumanBodyBones.RightEye)
                 {
-                    childOffset = definition.localOffset;
+                    childBone = definition.bone;
                     return true;
                 }
             }
-            childOffset = Vector3.zero;
+            childBone = HumanBodyBones.LastBone;
             return false;
         }
 
-        private static void CreateSegment(Transform boneTransform, Vector3 localEnd, float radius, Material material)
+        private static void CreateSegment(Transform boneTransform, Transform endBone, float radius, Material material)
         {
             GameObject segment = CreateVisualPrimitive(PrimitiveType.Capsule, boneTransform, material);
-            float segmentLength = localEnd.magnitude;
-            segment.transform.localPosition = localEnd * 0.5f;
-            segment.transform.localRotation = Quaternion.FromToRotation(Vector3.up, localEnd.normalized);
-            // Unity capsule: height 2, radius 0.5 along Y.
-            segment.transform.localScale = new Vector3(radius * 2f, segmentLength * 0.5f, radius * 2f);
+            segment.AddComponent<MannequinSegment>().Configure(endBone, radius);
         }
 
         private static void CreateSphere(Transform boneTransform, Vector3 localPosition, float radius, Material material)

@@ -77,6 +77,16 @@ namespace AnimeStudio.EditorTools
             EnsureFolder(ScenesFolder);
             Scene testStageScene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
+            CreateStageBootstrap();
+
+            EditorSceneManager.SaveScene(testStageScene, TestStageScenePath);
+            AddSceneToBuildSettings(TestStageScenePath);
+            Debug.Log("[AnimeStudio] Test stage saved to " + TestStageScenePath + ". Press Play.");
+        }
+
+        /// <summary>Stage bootstrap object shared by every scene builder: stage, camera, thermal, hint, VRM loader.</summary>
+        internal static GameObject CreateStageBootstrap()
+        {
             var bootstrapObject = new GameObject("SceneBootstrap");
             bootstrapObject.AddComponent<SceneBootstrap>();
             bootstrapObject.AddComponent<MacThermalOptimizer>();
@@ -89,15 +99,12 @@ namespace AnimeStudio.EditorTools
             }
             else
             {
-                Debug.Log("[AnimeStudio] UniVRM not installed; the test stage will use the placeholder mannequin.");
+                Debug.Log("[AnimeStudio] UniVRM not installed; the scene will use the placeholder mannequin.");
             }
-
-            EditorSceneManager.SaveScene(testStageScene, TestStageScenePath);
-            AddSceneToBuildSettings(TestStageScenePath);
-            Debug.Log("[AnimeStudio] Test stage saved to " + TestStageScenePath + ". Press Play.");
+            return bootstrapObject;
         }
 
-        private static void AddSceneToBuildSettings(string scenePath)
+        internal static void AddSceneToBuildSettings(string scenePath)
         {
             EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
             foreach (EditorBuildSettingsScene buildScene in buildScenes)
@@ -111,7 +118,7 @@ namespace AnimeStudio.EditorTools
             EditorBuildSettings.scenes = updatedScenes;
         }
 
-        private static void EnsureFolder(string assetFolderPath)
+        internal static void EnsureFolder(string assetFolderPath)
         {
             if (AssetDatabase.IsValidFolder(assetFolderPath)) return;
 

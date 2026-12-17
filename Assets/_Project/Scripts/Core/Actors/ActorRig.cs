@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace AnimeStudio.Core.Actors
@@ -14,10 +15,25 @@ namespace AnimeStudio.Core.Actors
         [SerializeField] private Animator actorAnimator;
 
         private readonly Transform[] boneCache = new Transform[(int)HumanBodyBones.LastBone];
+        // Per bone: rotation from the bone's own frame to an actor-aligned frame,
+        // captured in the rest pose (T-pose) when the bone is registered.
+        private readonly Quaternion[] restAlignmentCache = new Quaternion[(int)HumanBodyBones.LastBone];
         private Renderer[] rendererCache;
+
+        /// <summary>Raised after bone lengths or scales are changed by customization.</summary>
+        public event Action ProportionsChanged;
 
         public string ActorId => actorId;
         public Animator ActorAnimator => actorAnimator;
+
+        private void Awake()
+        {
+            // Actors instantiated from a prefab arrive with the Animator already assigned.
+            if (actorAnimator != null)
+            {
+                RebuildBoneCache();
+            }
+        }
 
         public void Initialize(string newActorId, Animator animator)
         {
@@ -38,20 +54,65 @@ namespace AnimeStudio.Core.Actors
 
             for (int boneIndex = 0; boneIndex < boneCache.Length; boneIndex++)
             {
-                boneCache[boneIndex] = actorAnimator.GetBoneTransform((HumanBodyBones)boneIndex);
+                StoreBone(boneIndex, actorAnimator.GetBoneTransform((HumanBodyBones)boneIndex));
             }
         }
 
-        /// <summary>Manually register a bone (used by rigs without a humanoid avatar).</summary>
+        /// <summary>Re-collects renderers, e.g. after equipment is added or removed.</summary>
+        public void RefreshRendererCache()
+        {
+            rendererCache = GetComponentsInChildren<Renderer>();
+        }
+
+        /// <summary>
+        /// Manually register a bone (used by rigs without a humanoid avatar).
+        /// Call while the actor is still in its rest pose.
+        /// </summary>
         public void RegisterBone(HumanBodyBones bone, Transform boneTransform)
         {
-            boneCache[(int)bone] = boneTransform;
+            StoreBone((int)bone, boneTransform);
+        }
+
+        private void StoreBone(int boneIndex, Transform boneTransform)
+        {
+            boneCache[boneIndex] = boneTransform;
+            restAlignmentCache[boneIndex] = boneTransform != null
+                ? Quaternion.Inverse(boneTransform.rotation) * transform.rotation
+                : Quaternion.identity;
+        }
+
+        /// <summary>
+        /// Rotation (bone local space) that maps actor axes onto the bone as it was
+        /// in the rest pose. Lets customization and equipment use one set of axes
+        /// (X = actor right, Y = up, Z = forward) whatever the model's bone orientations are.
+        /// </summary>
+        public Quaternion GetRestAlignment(HumanBodyBones bone)
+        {
+            int boneIndex = (int)bone;
+            return boneIndex >= 0 && boneIndex < restAlignmentCache.Length
+                ? restAlignmentCache[boneIndex]
+                : Quaternion.identity;
+        }
+
+        /// <summary>
+        /// World rotation of the bone's actor-aligned frame. Equals the actor rotation
+        /// in the rest pose and follows the bone when it is posed.
+        /// </summary>
+        public Quaternion GetAlignedBoneRotation(HumanBodyBones bone)
+        {
+            Transform boneTransform = GetBone(bone);
+            return boneTransform != null ? boneTransform.rotation * GetRestAlignment(bone) : transform.rotation;
         }
 
         public Transform GetBone(HumanBodyBones bone)
         {
             int boneIndex = (int)bone;
             return boneIndex >= 0 && boneIndex < boneCache.Length ? boneCache[boneIndex] : null;
+        }
+
+        public void NotifyProportionsChanged()
+        {
+            ProportionsChanged?.Invoke();
         }
 
         /// <summary>World-space bounds of every renderer on the actor.</summary>

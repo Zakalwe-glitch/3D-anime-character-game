@@ -3,8 +3,8 @@ using UnityEngine;
 namespace AnimeStudio.UI
 {
     /// <summary>
-    /// Temporary on-screen controls hint for the test stage. Replaced by the
-    /// real UI in step 2. Uses IMGUI with cached content to avoid per-frame allocations.
+    /// Temporary on-screen controls hint for the test stage. Kept alongside the
+    /// creator panel until a proper help screen exists. Uses IMGUI with cached content to avoid per-frame allocations.
     /// </summary>
     public sealed class ControlsHintOverlay : MonoBehaviour
     {
@@ -21,9 +21,15 @@ namespace AnimeStudio.UI
         {
 #if ENABLE_INPUT_SYSTEM
             var keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (keyboard != null && keyboard.hKey.wasPressedThisFrame) overlayVisible = !overlayVisible;
+            if (keyboard != null && keyboard.hKey.wasPressedThisFrame && !AnimeStudio.Core.InterfaceInputState.KeyboardCapturedByInterface)
+            {
+                overlayVisible = !overlayVisible;
+            }
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            if (Input.GetKeyDown(KeyCode.H)) overlayVisible = !overlayVisible;
+            if (Input.GetKeyDown(KeyCode.H) && !AnimeStudio.Core.InterfaceInputState.KeyboardCapturedByInterface)
+            {
+                overlayVisible = !overlayVisible;
+            }
 #endif
         }
 
@@ -42,7 +48,8 @@ namespace AnimeStudio.UI
             }
 
             Vector2 hintSize = hintStyle.CalcSize(HintContent);
-            GUI.Box(new Rect(12f, Screen.height - hintSize.y - 12f, hintSize.x, hintSize.y), HintContent, hintStyle);
+            // Bottom-right, clear of the creator panel on the left.
+            GUI.Box(new Rect(Screen.width - hintSize.x - 12f, Screen.height - hintSize.y - 12f, hintSize.x, hintSize.y), HintContent, hintStyle);
         }
     }
 }
