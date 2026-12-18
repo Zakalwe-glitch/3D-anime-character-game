@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using AnimeStudio.Core.Actors;
 using UniVRM10;
@@ -16,9 +17,48 @@ namespace AnimeStudio.Integrations.VRM
         [SerializeField] private string modelsFolderName = "Models";
         [SerializeField] private string modelFileName = "";
 
-        public override async void LoadModel(Action<GameObject> onCompleted)
+        public override IReadOnlyList<string> AvailableModels
         {
-            string modelPath = ResolveModelPath();
+            get
+            {
+                var names = new List<string>();
+                string modelsDirectory = ModelsDirectory;
+                if (!Directory.Exists(modelsDirectory)) return names;
+
+                string[] candidatePaths = Directory.GetFiles(modelsDirectory, "*.vrm");
+                Array.Sort(candidatePaths, StringComparer.OrdinalIgnoreCase);
+                foreach (string candidatePath in candidatePaths)
+                {
+                    names.Add(Path.GetFileNameWithoutExtension(candidatePath));
+                }
+                return names;
+            }
+        }
+
+        public override string DefaultModelName
+        {
+            get
+            {
+                string modelPath = ResolveModelPath();
+                return modelPath == null ? null : Path.GetFileNameWithoutExtension(modelPath);
+            }
+        }
+
+        public override void LoadModel(Action<GameObject> onCompleted)
+        {
+            LoadFromPath(ResolveModelPath(), onCompleted);
+        }
+
+        public override void LoadModel(string modelName, Action<GameObject> onCompleted)
+        {
+            string modelPath = Path.Combine(ModelsDirectory, modelName + ".vrm");
+            LoadFromPath(File.Exists(modelPath) ? modelPath : null, onCompleted);
+        }
+
+        private string ModelsDirectory => Path.Combine(Application.streamingAssetsPath, modelsFolderName);
+
+        private async void LoadFromPath(string modelPath, Action<GameObject> onCompleted)
+        {
             if (modelPath == null)
             {
                 Debug.Log("[VrmFileModelProvider] No .vrm found in StreamingAssets/" + modelsFolderName +
@@ -54,7 +94,7 @@ namespace AnimeStudio.Integrations.VRM
 
         private string ResolveModelPath()
         {
-            string modelsDirectory = Path.Combine(Application.streamingAssetsPath, modelsFolderName);
+            string modelsDirectory = ModelsDirectory;
             if (!Directory.Exists(modelsDirectory)) return null;
 
             if (!string.IsNullOrEmpty(modelFileName))

@@ -107,7 +107,9 @@ namespace AnimeStudio.Customization
         private void HandleActorSpawned(ActorRig actorRig)
         {
             if (!string.IsNullOrEmpty(targetActorId) && actorRig.ActorId != targetActorId) return;
-            if (boundActor != null && string.IsNullOrEmpty(targetActorId)) return;
+            // Without a target id, stay on the first actor unless this one replaces it (same id).
+            if (boundActor != null && string.IsNullOrEmpty(targetActorId) &&
+                actorRig != boundActor && actorRig.ActorId != boundActor.ActorId) return;
             BindActor(actorRig);
         }
 
