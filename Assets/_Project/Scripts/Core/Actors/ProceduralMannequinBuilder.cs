@@ -76,9 +76,9 @@ namespace AnimeStudio.Core.Actors
             var actorRoot = new GameObject("Mannequin_" + actorId);
             actorRoot.transform.SetParent(parent, false);
 
-            Material bodyMaterial = RuntimeMaterialFactory.CreateLit(new Color(0.86f, 0.84f, 0.82f), 0.3f);
-            Material jointMaterial = RuntimeMaterialFactory.CreateLit(new Color(0.55f, 0.58f, 0.66f), 0.3f);
-            Material eyeMaterial = RuntimeMaterialFactory.CreateLit(new Color(0.22f, 0.30f, 0.45f), 0.8f);
+            Material bodyMaterial = RuntimeMaterialFactory.CreateToon(new Color(0.96f, 0.86f, 0.80f));
+            Material jointMaterial = RuntimeMaterialFactory.CreateToon(new Color(0.55f, 0.58f, 0.66f));
+            Material eyeMaterial = RuntimeMaterialFactory.CreateToon(new Color(0.22f, 0.30f, 0.45f), 0f);
             bodyMaterial.name = BodyMaterialName;
             jointMaterial.name = JointMaterialName;
             eyeMaterial.name = EyeMaterialName;
