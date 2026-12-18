@@ -40,6 +40,8 @@ namespace AnimeStudio.UI
 
         private TextField nameField;
         private DropdownField presetDropdown;
+        private DropdownField modelDropdown;
+        private SceneBootstrap sceneBootstrap;
         private readonly Dictionary<BodyProportion, Slider> bodySliders = new Dictionary<BodyProportion, Slider>();
         private readonly Dictionary<FaceProportion, Slider> faceSliders = new Dictionary<FaceProportion, Slider>();
         private readonly Dictionary<EquipmentSlot, DropdownField> slotDropdowns = new Dictionary<EquipmentSlot, DropdownField>();
@@ -68,6 +70,7 @@ namespace AnimeStudio.UI
         private void OnDisable()
         {
             if (activeProfileChannel != null) activeProfileChannel.OnRaised -= HandleActiveProfile;
+            if (sceneBootstrap != null) sceneBootstrap.ModelChanged -= HandleModelChanged;
             InterfaceInputState.Reset();
         }
 
@@ -76,6 +79,13 @@ namespace AnimeStudio.UI
             if (uiDocument == null) uiDocument = GetComponent<UIDocument>();
             BuildInterface(uiDocument.rootVisualElement);
             if (activeProfile != null) RefreshFromProfile();
+        }
+
+        private void HandleModelChanged(string modelName)
+        {
+            if (modelDropdown == null) return;
+            if (!string.IsNullOrEmpty(modelName)) modelDropdown.SetValueWithoutNotify(modelName);
+            modelDropdown.SetEnabled(true);
         }
 
         private void HandleActiveProfile(CharacterProfileData profile)
@@ -126,6 +136,28 @@ namespace AnimeStudio.UI
         private Foldout BuildCharacterSection()
         {
             Foldout section = CreateSection("Character");
+
+            // The model picker talks to the scene bootstrap, which owns the actor; the rest of
+            // the panel still only edits the profile.
+            sceneBootstrap = FindFirstObjectByType<SceneBootstrap>();
+            if (sceneBootstrap != null)
+            {
+                var modelNames = new List<string>(sceneBootstrap.AvailableModels);
+                if (modelNames.Count > 1)
+                {
+                    int currentIndex = Mathf.Max(0, modelNames.IndexOf(sceneBootstrap.CurrentModelName ?? string.Empty));
+                    modelDropdown = new DropdownField("Model", modelNames, currentIndex);
+                    modelDropdown.SetEnabled(!sceneBootstrap.IsLoadingModel);
+                    modelDropdown.RegisterValueChangedCallback(changeEvent =>
+                    {
+                        if (changeEvent.newValue == sceneBootstrap.CurrentModelName) return;
+                        modelDropdown.SetEnabled(false);
+                        sceneBootstrap.SwitchModel(changeEvent.newValue);
+                    });
+                    sceneBootstrap.ModelChanged += HandleModelChanged;
+                    section.Add(modelDropdown);
+                }
+            }
 
             nameField = new TextField("Name") { maxLength = 48 };
             nameField.RegisterValueChangedCallback(changeEvent =>
