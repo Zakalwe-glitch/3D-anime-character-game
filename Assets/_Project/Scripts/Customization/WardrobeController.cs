@@ -124,7 +124,7 @@ namespace AnimeStudio.Customization
                 {
                     if (placeholderMaterial == null)
                     {
-                        placeholderMaterial = RuntimeMaterialFactory.CreateLit(item.DefaultColor, 0.35f);
+                        placeholderMaterial = RuntimeMaterialFactory.CreateToon(item.DefaultColor);
                         placeholderMaterial.name = item.ItemId + "_Material";
                         equippedItem.ownedMaterials.Add(placeholderMaterial);
                     }

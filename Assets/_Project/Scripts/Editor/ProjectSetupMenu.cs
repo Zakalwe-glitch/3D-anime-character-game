@@ -24,6 +24,8 @@ namespace AnimeStudio.EditorTools
         private const string RendererAssetPath = SettingsFolder + "/AnimeStudio_URP_Renderer.asset";
         private const string PipelineAssetPath = SettingsFolder + "/AnimeStudio_URP.asset";
         private const string TestStageScenePath = ScenesFolder + "/TestStage.unity";
+        private const string ToonOutlineFeatureTypeName =
+            "VRM10.MToon10.MToonOutlineRenderFeature, VRM10.MToon10";
         private const string VrmProviderTypeName =
             "AnimeStudio.Integrations.VRM.VrmFileModelProvider, AnimeStudio.Integrations.VRM";
 
@@ -46,6 +48,7 @@ namespace AnimeStudio.EditorTools
             }
 
             GraphicsSettings.defaultRenderPipeline = pipelineAsset;
+            EnsureToonOutlineFeature();
 
             // Clear per-quality-level overrides so every level uses the default pipeline above.
             int originalQualityLevel = QualitySettings.GetQualityLevel();
@@ -62,6 +65,45 @@ namespace AnimeStudio.EditorTools
 
             AssetDatabase.SaveAssets();
             Debug.Log("[AnimeStudio] Project configured: URP assigned at " + PipelineAssetPath + ", linear colour space.");
+        }
+
+        /// <summary>Adds UniVRM's MToon outline pass to the URP renderer so toon materials draw outlines.</summary>
+        internal static void EnsureToonOutlineFeature()
+        {
+            var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(RendererAssetPath);
+            if (rendererData == null) return;
+
+            Type featureType = Type.GetType(ToonOutlineFeatureTypeName);
+            if (featureType == null)
+            {
+                Debug.Log("[AnimeStudio] UniVRM MToon not found; toon outlines are off.");
+                return;
+            }
+
+            foreach (ScriptableRendererFeature existing in rendererData.rendererFeatures)
+            {
+                if (existing != null && existing.GetType() == featureType) return;
+            }
+
+            var feature = (ScriptableRendererFeature)ScriptableObject.CreateInstance(featureType);
+            feature.name = "MToonOutline";
+            AssetDatabase.AddObjectToAsset(feature, rendererData);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(feature, out string _, out long localId);
+
+            // Write both lists the URP renderer editor keeps in step.
+            var serializedRenderer = new SerializedObject(rendererData);
+            SerializedProperty features = serializedRenderer.FindProperty("m_RendererFeatures");
+            SerializedProperty featureMap = serializedRenderer.FindProperty("m_RendererFeatureMap");
+            features.arraySize++;
+            features.GetArrayElementAtIndex(features.arraySize - 1).objectReferenceValue = feature;
+            featureMap.arraySize++;
+            featureMap.GetArrayElementAtIndex(featureMap.arraySize - 1).longValue = localId;
+            serializedRenderer.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorUtility.SetDirty(rendererData);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[AnimeStudio] Added MToon outline renderer feature to " + RendererAssetPath + ".");
         }
 
         [MenuItem("AnimeStudio/2. Build Test Stage Scene", priority = 2)]
